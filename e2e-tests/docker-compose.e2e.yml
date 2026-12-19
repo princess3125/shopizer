@@ -1,0 +1,17 @@
+services:
+  shopizer-storefront:
+    image: shopizerecomm/shopizer-shop-reactjs:latest
+    container_name: shopizer-storefront-e2e
+    ports:
+      - "3000:80"
+    environment:
+      APP_MERCHANT: DEFAULT
+      APP_BASE_URL: http://localhost:8080
+
+  shopizer-admin:
+    image: shopizerecomm/shopizer-admin:latest
+    container_name: shopizer-admin-e2e
+    ports:
+      - "82:80"
+    environment:
+      APP_BASE_URL: http://localhost:8080/api

@@ -1,33 +1,67 @@
-# Ignored files
+# Compiled Java & Maven build outputs
 *.class
 *.jar
+*.war
+*.ear
 *.lst
+target/
 */target/
-*.class
-*.idea/
-*.iml
-*/target/*
-.idea/workspace.xml
-*.class
+**/build/
 /bin/
+**/bin/
 /WebContent/
+
+# Logs & temporary files
+*.log
+*.tmp
+*.temp
+*.bak
+*.swp
+*~
+backend.log
+
+# Auto-generated test/probe outputs at repository root
+/run*.csv
+/endpoints.txt
+/checkout-schema.txt
+/product-schemas.txt
+
+# Test & coverage artifacts
+**/jacoco.exec
+**/site/jacoco/
+**/surefire-reports/
+**/failsafe-reports/
+
+# Environment & secrets
+.env
+.env.local
+.env.*.local
+sm-shop/src/main/resources/database.properties
+*/sm-shop/src/main/resources/*
+
+# Local H2 database files
 sm-shop/SALESMANAGER.lock.db
-.DS_Store
-*/sm-shop/**
+*.h2.db
+*.mv.db
+*.trace.db
+
+# IDE & OS metadata
+.idea/
+*.iml
+.idea/workspace.xml
 .project
-sm-admin/**/rebel*.xml
-sm-shop/**/rebel*.xml
 sm-admin/.project
 sm-core-model/.project
 sm-core-modules/.project
 sm-core/.project
 sm-shop/.project
-**/bin
-**/build
 **/.settings
 **/.classpath
-*/sm-shop/src/main/resources/*
-sm-shop/src/main/resources/database.properties
+.vscode/
 .DS_Store
+Thumbs.db
 
+# JRebel & Maven wrapper
+sm-admin/**/rebel*.xml
+sm-shop/**/rebel*.xml
 .mvnw/*.jar

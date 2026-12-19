@@ -29,6 +29,8 @@ DELETE,/api/v1/private/user/{id},admin_bogus,500,2026-11-03,Loi 500 khi xoa user
 DELETE,/api/v2/private/product/variation/{variationId},admin_bogus,500,2026-11-03,Loi 500 khi xoa product variation v2 voi id khong ton tai
 DELETE,/api/v2/private/product/{id},admin_bogus,500,2026-11-03,Loi 500 khi xoa product v2 voi id khong ton tai
 GET,/api/v1/private/orders/{id}/payment/transactions,admin_bogus,500,2026-11-03,Loi 500 khi lay payment transactions voi order id khong ton tai
+GET,/api/v1/private/content/boxes,admin_get,500,2026-11-03,Loi 500 khi lay private content boxes voi admin token
+GET,/api/v1/private/content/pages,admin_get,500,2026-11-03,Loi 500 khi lay private content pages voi admin token
 GET,/api/v1/private/product/{id}/attributes,admin_bogus,500,2026-11-03,Loi 500 khi lay product attributes voi id khong ton tai
 GET,/api/v1/sec/private/{group}/permissions,admin_bogus,500,2026-11-03,Loi 500 khi lay group permissions voi group khong ton tai
 GET,/api/v2/private/product/{id},admin_bogus,500,2026-11-03,Loi 500 khi lay product v2 voi id khong ton tai

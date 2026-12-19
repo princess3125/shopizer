@@ -1,0 +1,2 @@
+-- Please refer to sm-core/src/test/resources/sql/test_data/
+-- This directory mirrors the SQL scripts for convenience.

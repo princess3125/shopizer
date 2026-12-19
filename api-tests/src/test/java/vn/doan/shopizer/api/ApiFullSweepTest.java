@@ -72,7 +72,9 @@ class ApiFullSweepTest extends ApiBase {
 
                         if ("no_token".equalsIgnoreCase(scenario)) {
                             KNOWN_NO_TOKEN.put(key, expectedStatus);
-                        } else if ("admin_bogus".equalsIgnoreCase(scenario) || "public_bogus".equalsIgnoreCase(scenario)) {
+                        } else if ("admin_bogus".equalsIgnoreCase(scenario)
+                                || "public_bogus".equalsIgnoreCase(scenario)
+                                || "admin_get".equalsIgnoreCase(scenario)) {
                             KNOWN_5XX.put(key, expectedStatus);
                         }
                     }
@@ -198,7 +200,7 @@ class ApiFullSweepTest extends ApiBase {
             if (e.secured()) {
                 secured++;
                 sNo = String.valueOf(call(e, null).statusCode());
-                if (e.path.contains("/private/") && e.hasPathParam()) {
+                if (e.path.contains("/private/") && (e.hasPathParam() || "GET".equals(e.method))) {
                     adminTested++;
                     int code = call(e, bearer).statusCode();
                     sAdm = String.valueOf(code);

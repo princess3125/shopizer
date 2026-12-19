@@ -6,27 +6,16 @@ import static org.hamcrest.Matchers.emptyString;
 import static org.hamcrest.Matchers.not;
 import static org.hamcrest.Matchers.notNullValue;
 
-import io.restassured.RestAssured;
 import io.restassured.http.ContentType;
 import io.restassured.response.Response;
 import java.util.Map;
-import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 @Tag("api")
-class LoginApiTest {
+class LoginApiTest extends ApiBase {
 
     private static final String LOGIN_PATH = "/api/v1/private/login";
-
-    // Override when running: -Dapi.baseUrl=... -Dapi.user=... -Dapi.password=...
-    private static final String USER = System.getProperty("api.user", "admin@shopizer.com");
-    private static final String PASSWORD = System.getProperty("api.password", "password");
-
-    @BeforeAll
-    static void setUp() {
-        RestAssured.baseURI = System.getProperty("api.baseUrl", "http://localhost:8080");
-    }
 
     private Response login(Object body) {
         return given()
@@ -63,7 +52,7 @@ class LoginApiTest {
     void login_withUnknownUser_isRejected() {
         Response r = login(Map.of("username", "not-exist@example.com", "password", PASSWORD));
 
-        System.out.println(">>> unknown user: status=" + r.statusCode() + " body=" + r.asString());
+        System.out.println(">>> unknown user: status=" + r.statusCode() + " body=" + preview(r.asString()));
 
         assertThat(r.statusCode()).isEqualTo(401);
         assertThat(r.asString()).doesNotContain("token");
@@ -73,7 +62,7 @@ class LoginApiTest {
     void login_withEmptyBody_isRejected() {
         Response r = login("{}");
 
-        System.out.println(">>> empty body: status=" + r.statusCode() + " body=" + r.asString());
+        System.out.println(">>> empty body: status=" + r.statusCode() + " body=" + preview(r.asString()));
 
         assertThat(r.statusCode()).isEqualTo(401);
     }
