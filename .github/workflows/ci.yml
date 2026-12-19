@@ -9,6 +9,7 @@ on:
 
 permissions:
   contents: read
+  checks: write
   packages: write
   security-events: write
 
@@ -50,6 +51,15 @@ jobs:
         if: steps.run_unit_tests.outcome == 'success'
         continue-on-error: true
         run: ./mvnw -B spotbugs:spotbugs -pl sm-core,sm-shop
+
+      - name: Publish Unit Test Report (dorny/test-reporter)
+        if: always()
+        uses: dorny/test-reporter@v1
+        with:
+          name: 'Tier 1 - Unit Tests (JUnit)'
+          path: 'sm-*/target/surefire-reports/TEST-*.xml'
+          reporter: java-junit
+          fail-on-error: false
 
       - name: Upload Surefire Unit Test Reports
         if: always()
@@ -103,6 +113,15 @@ jobs:
 
       - name: Run Integration Tests (@Tag("integration"))
         run: ./mvnw -B test -pl sm-core -am -Dgroups=integration -DfailIfNoTests=false
+
+      - name: Publish Integration Test Report (dorny/test-reporter)
+        if: always()
+        uses: dorny/test-reporter@v1
+        with:
+          name: 'Tier 2 - Integration Tests (JUnit)'
+          path: 'sm-core/target/surefire-reports/TEST-*.xml'
+          reporter: java-junit
+          fail-on-error: false
 
       - name: Upload Integration Test Reports
         if: always()
@@ -250,6 +269,15 @@ jobs:
             -Dapi.user=admin@shopizer.com \
             -Dapi.password=${{ secrets.ADMIN_PASSWORD }}
 
+      - name: Publish API Test Report (dorny/test-reporter)
+        if: always()
+        uses: dorny/test-reporter@v1
+        with:
+          name: 'Tier 3 - API Tests (RestAssured)'
+          path: 'api-tests/target/surefire-reports/TEST-*.xml'
+          reporter: java-junit
+          fail-on-error: false
+
       - name: Upload API Test & Sweep Reports
         if: always()
         uses: actions/upload-artifact@v4
@@ -372,6 +400,19 @@ jobs:
             -De2e.adminUser=admin@shopizer.com \
             -De2e.adminPassword=${{ secrets.ADMIN_PASSWORD }} \
             -De2e.headless=true
+
+      - name: Generate Playwright HTML Report
+        if: always()
+        run: python3 .github/scripts/generate-e2e-html-report.py
+
+      - name: Publish E2E Test Report (dorny/test-reporter)
+        if: always()
+        uses: dorny/test-reporter@v1
+        with:
+          name: 'Tier 4 - E2E Tests (Playwright Java)'
+          path: 'e2e-tests/target/surefire-reports/TEST-*.xml'
+          reporter: java-junit
+          fail-on-error: false
 
       - name: Upload E2E Surefire Reports & Screenshots/Traces
         if: always()
@@ -496,3 +537,31 @@ jobs:
           echo "- **Security Scan**: Trivy Container Scan (report uploaded as artifact)" >> $GITHUB_STEP_SUMMARY
           echo "- **Staging Smoke Test**: ✅ PASSED (\`/v2/api-docs\` & \`/api/v1/category\` HTTP 200)" >> $GITHUB_STEP_SUMMARY
           echo "- **Registry**: Pushed to GitHub Container Registry (\`ghcr.io\`)" >> $GITHUB_STEP_SUMMARY
+
+  # ============================================================================
+  # UNIFIED MULTI-TIER SUMMARY DASHBOARD (ALL 4 TIERS + CD ON ONE SCREEN)
+  # ============================================================================
+  summary:
+    name: Unified 4-Tier Test & CI/CD Summary
+    needs: [unit-tests, integration-tests, build, api, e2e-tests, cd]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Source Code
+        uses: actions/checkout@v4
+
+      - name: Download All Tier Test Reports
+        uses: actions/download-artifact@v4
+        with:
+          path: all-reports
+          pattern: tier*
+
+      - name: Publish Unified 4-Tier Dashboard to GitHub Step Summary
+        env:
+          ARTIFACTS_ROOT: all-reports
+          UNIT_RESULT: ${{ needs.unit-tests.result }}
+          INTEGRATION_RESULT: ${{ needs.integration-tests.result }}
+          API_RESULT: ${{ needs.api.result }}
+          E2E_RESULT: ${{ needs.e2e-tests.result }}
+          CD_RESULT: ${{ needs.cd.result }}
+        run: python3 .github/scripts/publish-unified-summary.py

@@ -19,6 +19,8 @@ target/
 *.swp
 *~
 backend.log
+__pycache__/
+*.pyc
 
 # Auto-generated test/probe outputs at repository root
 /run*.csv
