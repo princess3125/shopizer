@@ -50,7 +50,7 @@ jobs:
       - name: Run SpotBugs Static Security & Bug Analysis (Report Only)
         if: steps.run_unit_tests.outcome == 'success'
         continue-on-error: true
-        run: ./mvnw -B spotbugs:spotbugs -pl sm-core,sm-shop
+        run: mvn -B spotbugs:spotbugs -pl sm-core,sm-shop
 
       - name: Publish Unit Test Report (dorny/test-reporter)
         if: always()
@@ -171,7 +171,7 @@ jobs:
           retention-days: 3
 
       - name: Run Trivy Filesystem Security Scan
-        uses: aquasecurity/trivy-action@master
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           scan-type: 'fs'
           scan-ref: '.'
@@ -383,13 +383,29 @@ jobs:
             sleep 5
           done
 
+      - name: Cache Playwright Chromium Browser
+        id: playwright-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${{ runner.os }}-playwright-${{ hashFiles('e2e-tests/pom.xml') }}
+          restore-keys: |
+            ${{ runner.os }}-playwright-
+
       - name: Install Playwright Chromium Browser
         run: |
           ./mvnw -B -f e2e-tests/pom.xml test-compile
-          ./mvnw -B -f e2e-tests/pom.xml org.codehaus.mojo:exec-maven-plugin:3.1.0:java \
-            -Dexec.classpathScope=test \
-            -Dexec.mainClass=com.microsoft.playwright.CLI \
-            -Dexec.args="install --with-deps chromium"
+          if [ "${{ steps.playwright-cache.outputs.cache-hit }}" != "true" ]; then
+            ./mvnw -B -f e2e-tests/pom.xml org.codehaus.mojo:exec-maven-plugin:3.1.0:java \
+              -Dexec.classpathScope=test \
+              -Dexec.mainClass=com.microsoft.playwright.CLI \
+              -Dexec.args="install --with-deps chromium"
+          else
+            ./mvnw -B -f e2e-tests/pom.xml org.codehaus.mojo:exec-maven-plugin:3.1.0:java \
+              -Dexec.classpathScope=test \
+              -Dexec.mainClass=com.microsoft.playwright.CLI \
+              -Dexec.args="install-deps chromium"
+          fi
 
       - name: Run Playwright Java E2E Tests
         run: |
@@ -476,7 +492,7 @@ jobs:
             sm-shop
 
       - name: Run Trivy Container Image Security Scan
-        uses: aquasecurity/trivy-action@master
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: '${{ env.IMAGE_LOWER }}:${{ github.sha }}'
           format: 'table'
@@ -493,12 +509,16 @@ jobs:
           path: trivy-image-report.txt
           if-no-files-found: ignore
 
+      - name: Synchronize MySQL Root Password with Secret
+        run: |
+          docker exec $(docker ps -q -f ancestor=mysql:8.0) mysql -u root -pci_temp_password -e "ALTER USER 'root'@'%' IDENTIFIED BY '${{ secrets.DB_PASSWORD }}'; ALTER USER 'root'@'localhost' IDENTIFIED BY '${{ secrets.DB_PASSWORD }}'; FLUSH PRIVILEGES;"
+
       - name: CD Staging Smoke Test on Built Container
         run: |
           docker run -d --name shopizer-staging-smoke \
             --network host \
             -e SPRING_PROFILES_ACTIVE=mysql \
-            -e JAVA_OPTS="-Xms256m -Xmx768m -Ddb.jdbcUrl=jdbc:mysql://127.0.0.1:3306/SALESMANAGER?useSSL=false&allowPublicKeyRetrieval=true&autoReconnect=true&serverTimezone=UTC&useUnicode=true&characterEncoding=UTF-8 -Ddb.user=root -Ddb.password=ci_temp_password" \
+            -e JAVA_OPTS="-Xms256m -Xmx768m -Ddb.jdbcUrl=jdbc:mysql://127.0.0.1:3306/SALESMANAGER?useSSL=false&allowPublicKeyRetrieval=true&autoReconnect=true&serverTimezone=UTC&useUnicode=true&characterEncoding=UTF-8 -Ddb.user=root -Ddb.password=${{ secrets.DB_PASSWORD }}" \
             "${{ env.IMAGE_LOWER }}:${{ github.sha }}"
 
           echo "Running CD Smoke Test against built Docker image..."

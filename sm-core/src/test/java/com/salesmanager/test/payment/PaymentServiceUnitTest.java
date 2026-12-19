@@ -1,6 +1,7 @@
 package com.salesmanager.test.payment;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
@@ -701,26 +702,29 @@ public class PaymentServiceUnitTest {
 
 	@Test
 	@DisplayName("7.1 validateCreditCard: Thẻ VISA hợp lệ, ngày hết hạn trong tương lai vượt qua kiểm tra")
-	void testValidateCreditCard_Visa_Valid_Success() throws ServiceException {
+	void testValidateCreditCard_Visa_Valid_Success() {
 		int futureYear = Calendar.getInstance().get(Calendar.YEAR) + 3;
 		// 4111111111111111 là thẻ Visa 16 số chuẩn thỏa mãn thuật toán Luhn
-		paymentService.validateCreditCard("4111111111111111", CreditCardType.VISA, "12", String.valueOf(futureYear));
+		assertThatCode(() -> paymentService.validateCreditCard("4111111111111111", CreditCardType.VISA, "12", String.valueOf(futureYear)))
+				.doesNotThrowAnyException();
 	}
 
 	@Test
 	@DisplayName("7.2 validateCreditCard: Thẻ MASTERCARD hợp lệ vượt qua kiểm tra")
-	void testValidateCreditCard_Mastercard_Valid_Success() throws ServiceException {
+	void testValidateCreditCard_Mastercard_Valid_Success() {
 		int futureYear = Calendar.getInstance().get(Calendar.YEAR) + 3;
 		// 5500000000000004 bắt đầu bằng 55, 16 số, thỏa mãn Luhn: 1 + 4 + 5 = 10
-		paymentService.validateCreditCard("5500000000000004", CreditCardType.MASTERCARD, "06", String.valueOf(futureYear));
+		assertThatCode(() -> paymentService.validateCreditCard("5500000000000004", CreditCardType.MASTERCARD, "06", String.valueOf(futureYear)))
+				.doesNotThrowAnyException();
 	}
 
 	@Test
 	@DisplayName("7.3 validateCreditCard: Thẻ AMEX hợp lệ (15 số, bắt đầu bằng 37) vượt qua kiểm tra")
-	void testValidateCreditCard_Amex_Valid_Success() throws ServiceException {
+	void testValidateCreditCard_Amex_Valid_Success() {
 		int futureYear = Calendar.getInstance().get(Calendar.YEAR) + 2;
 		// 370000000000002 bắt đầu bằng 37, 15 số, thỏa mãn Luhn
-		paymentService.validateCreditCard("370000000000002", CreditCardType.AMEX, "08", String.valueOf(futureYear));
+		assertThatCode(() -> paymentService.validateCreditCard("370000000000002", CreditCardType.AMEX, "08", String.valueOf(futureYear)))
+				.doesNotThrowAnyException();
 	}
 
 	@Test

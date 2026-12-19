@@ -1,6 +1,7 @@
 package com.salesmanager.test.shop.customer;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -162,8 +163,8 @@ public class CustomerFacadeImplUnitTest {
 		Customer customer = createSampleCustomer(10L, "john_doe", "john@test.com");
 		Principal principal = () -> "john_doe";
 
-		customerFacade.authorize(customer, principal);
-		// Không có ngoại lệ xảy ra -> Đạt
+		assertThatCode(() -> customerFacade.authorize(customer, principal))
+				.doesNotThrowAnyException();
 	}
 
 	@Test
@@ -245,8 +246,9 @@ public class CustomerFacadeImplUnitTest {
 
 		when(customerService.getByPasswordResetToken("DEFAULT", "valid-token-123")).thenReturn(customer);
 
-		customerFacade.verifyPasswordRequestToken("valid-token-123", "DEFAULT");
-		// Không có exception -> Thành công
+		assertThatCode(() -> customerFacade.verifyPasswordRequestToken("valid-token-123", "DEFAULT"))
+				.doesNotThrowAnyException();
+		verify(customerService, times(1)).getByPasswordResetToken("DEFAULT", "valid-token-123");
 	}
 
 	@Test

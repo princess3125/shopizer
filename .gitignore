@@ -33,6 +33,7 @@ __pycache__/
 **/site/jacoco/
 **/surefire-reports/
 **/failsafe-reports/
+reports/evidence/
 
 # Environment & secrets
 .env

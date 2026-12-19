@@ -1,6 +1,7 @@
 package com.salesmanager.test.shop.payment;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
@@ -167,12 +168,16 @@ public class PaymentFacadeImplUnitTest {
 	@Test
 	@DisplayName("6. saveConfiguration: Gọi hàm lưu cấu hình không ném ngoại lệ")
 	void testSaveConfiguration_DoesNotThrow() {
-		paymentFacade.saveConfiguration(new PersistableConfiguration(), store);
+		// Lưu ý: Trong Shopizer 3.2.5, PaymentConfigurationFacadeImpl.saveConfiguration là phương thức stub rỗng chưa cài đặt.
+		assertThatCode(() -> paymentFacade.saveConfiguration(new PersistableConfiguration(), store))
+				.doesNotThrowAnyException();
 	}
 
 	@Test
 	@DisplayName("7. deleteConfiguration: Gọi hàm xóa cấu hình không ném ngoại lệ")
 	void testDeleteConfiguration_DoesNotThrow() {
-		paymentFacade.deleteConfiguration("paypal", store);
+		// Lưu ý: Trong Shopizer 3.2.5, PaymentConfigurationFacadeImpl.deleteConfiguration là phương thức stub rỗng chưa cài đặt.
+		assertThatCode(() -> paymentFacade.deleteConfiguration("paypal", store))
+				.doesNotThrowAnyException();
 	}
 }
