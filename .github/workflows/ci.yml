@@ -152,7 +152,7 @@ jobs:
           retention-days: 3
 
       - name: Run Trivy Filesystem Security Scan
-        uses: aquasecurity/trivy-action@0.28.0
+        uses: aquasecurity/trivy-action@master
         with:
           scan-type: 'fs'
           scan-ref: '.'
@@ -435,7 +435,7 @@ jobs:
             sm-shop
 
       - name: Run Trivy Container Image Security Scan
-        uses: aquasecurity/trivy-action@0.28.0
+        uses: aquasecurity/trivy-action@master
         with:
           image-ref: '${{ env.IMAGE_LOWER }}:${{ github.sha }}'
           format: 'table'
