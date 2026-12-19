@@ -1,6 +1,8 @@
 package com.salesmanager.core.business.services.search;
-
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 import java.io.File;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -510,10 +512,9 @@ public class SearchServiceImpl implements com.salesmanager.core.business.service
 	
 	public String loadClassPathResource(String file) throws Exception {
 		Resource res = new ClassPathResource(file);
-		File f = res.getFile();
-		
-		return new String(
-			      Files.readAllBytes(f.toPath()));
+		try (InputStream is = res.getInputStream()) {
+	        return new String(is.readAllBytes(), StandardCharsets.UTF_8);
+	    }
 	}
 
 }
