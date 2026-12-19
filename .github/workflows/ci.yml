@@ -249,7 +249,7 @@ jobs:
             -Dapi.baseUrl=http://localhost:8080 \
             -Dapi.user=admin@shopizer.com \
             -Dapi.password=${{ secrets.ADMIN_PASSWORD }} \
-			-DexcludedGroups=known-issue
+            -DexcludedGroups=known-issue
       - name: Upload API Test & Sweep Reports
         if: always()
         uses: actions/upload-artifact@v4
