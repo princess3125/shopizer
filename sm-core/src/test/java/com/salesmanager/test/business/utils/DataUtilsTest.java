@@ -16,7 +16,8 @@ public class DataUtilsTest {
     @Test
     public void testTrimPostalCode(){
         String result = DataUtils.trimPostalCode(" 364856-A56 - B888@ ");
-        assertEquals("364856A56B888", result);
+        // [DEMO PR CI BLOCK] Cố tình đặt sai kỳ vọng để chứng minh CI Tier 1 chặn merge khi Unit Test fail
+        assertEquals("INTENTIONAL_CI_GATE_DEMO_FAIL", result);
     }
 
     /**
