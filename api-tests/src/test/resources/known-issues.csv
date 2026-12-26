@@ -11,6 +11,7 @@ GET,/api/v1/manufacturer/{id},public_bogus,503,2026-11-03,Loi 503 khi lay manufa
 GET,/api/v1/product/friendly/{friendlyUrl},public_bogus,500,2026-11-03,Loi 500 khi lay product voi friendlyUrl khong ton tai
 GET,/api/v1/product/{friendlyUrl},public_bogus,500,2026-11-03,Loi 500 khi lay product voi friendlyUrl khong ton tai
 GET,/api/v1/product/{productId}/images,public_bogus,500,2026-11-03,Loi 500 khi lay product images voi id khong ton tai
+GET,/api/v1/products/{productId}/images,public_bogus,500,2026-12-26,Loi 500 khi lay product images (alias so nhieu) voi id khong ton tai
 GET,/api/v2/product/friendly/{friendlyUrl},public_bogus,500,2026-11-03,Loi 500 khi lay product v2 voi friendlyUrl khong ton tai
 GET,/api/v2/product/name/{friendlyUrl},public_bogus,500,2026-11-03,Loi 500 khi lay product v2 voi name khong ton tai
 DELETE,/api/v1/private/catalog/{id},admin_bogus,500,2026-11-03,Loi 500 khi xoa catalog voi id khong ton tai
