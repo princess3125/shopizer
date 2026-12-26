@@ -290,19 +290,16 @@ public class ProductApi {
 	}
 
 	/**
-	 * API for getting a product
-	 * Removed in 3.2.5 in favor of /product/sku
+	 * API for getting a product by id (restored /products/{id} alias for Storefront compatibility).
+	 * Note: /product/{id} is intentionally omitted to avoid conflicting with /product/{friendlyUrl}.
 	 *
 	 * @param id
 	 * @param lang     ?lang=fr|en|...
 	 * @param response
 	 * @return ReadableProduct
 	 * @throws Exception
-	 *                   <p>
-	 *                   /api/product/123
 	 */
-    /**
-	@RequestMapping(value = {"/product/{id}","/products/{id}"}, method = RequestMethod.GET)
+	@RequestMapping(value = { "/products/{id}" }, method = RequestMethod.GET)
 	@ApiOperation(httpMethod = "GET", value = "Get a product by id", notes = "For administration and shop purpose. Specifying ?merchant is required otherwise it falls back to DEFAULT")
 	@ApiResponses(value = {
 			@ApiResponse(code = 200, message = "Single product found", response = ReadableProduct.class) })
@@ -315,13 +312,12 @@ public class ProductApi {
 		ReadableProduct product = productCommonFacade.getProduct(merchantStore, id, language);
 
 		if (product == null) {
-			response.sendError(404, "Product not fount for id " + id);
+			response.sendError(404, "Product not found for id " + id);
 			return null;
 		}
 
 		return product;
 	}
-	**/
 
 	/**
 	 * Price calculation

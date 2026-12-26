@@ -68,6 +68,13 @@ public class ReadableProductDefinition extends ProductDefinition {
 	public void setInventory(ReadableInventory inventory) {
 		this.inventory = inventory;
 	}
+	// Expose top-level price & quantity for Shopizer Admin UI v2 compatibility
+	public String getPrice() {
+		return inventory != null ? inventory.getPrice() : null;
+	}
+	public Integer getQuantity() {
+		return inventory != null ? inventory.getQuantity() : null;
+	}
 
 
 }

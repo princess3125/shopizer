@@ -204,7 +204,7 @@ public class ProductImageApi {
 	 */
 	
 	@ResponseStatus(HttpStatus.OK)
-	@RequestMapping(value = { "/product/{productId}/images" }, method = RequestMethod.GET)
+	@RequestMapping(value = { "/product/{productId}/images", "/products/{productId}/images" }, method = RequestMethod.GET)
 	@ApiOperation(httpMethod = "GET", value = "Get images for a given product")
 	@ApiResponses(value = {
 			@ApiResponse(code = 200, message = "List of ProductImage found", response = List.class) })
